@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:blog.promptlayer.com)",
+      "WebFetch(domain:creatoreconomy.so)",
+      "WebFetch(domain:www.marc0.dev)",
+      "WebFetch(domain:docs.openclaw.ai)",
+      "WebFetch(domain:www.jitendrazaa.com)",
+      "WebFetch(domain:moltfounders.com)"
+    ]
+  }
+}

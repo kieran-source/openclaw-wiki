@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpenClaw Arcade - AI Employee Training Dojo</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bangers&family=Roboto:wght@400;700&family=Orbitron:wght@700;900&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            /* Streets of Rage / Street Fighter Palette */
+            --fire-red: #ff3333;
+            --flame-orange: #ff9933;
+            --electric-yellow: #ffff33;
+            --neon-green: #33ff33;
+            --sky-blue: #3399ff;
+            --deep-red: #cc0000;
+            --dark-orange: #cc6600;
+            --gold: #ffcc00;
+
+            /* Backgrounds */
+            --dark-bg: #000000;
+            --panel-bg: #1a1a1a;
+            --section-bg: #0d0d0d;
+
+            /* Text */
+            --text-primary: #ffffff;
+            --text-secondary: #cccccc;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: var(--dark-bg);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* CRT Scanline Effect - Subtle */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(0deg,
+                    rgba(0, 0, 0, 0.1),
+                    rgba(0, 0, 0, 0.1) 1px,
+                    transparent 1px,
+                    transparent 3px);
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.3;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        .arcade-header {
+            background: linear-gradient(180deg, var(--deep-red) 0%, var(--dark-bg) 100%);
+            padding: 40px 20px;
+            text-align: center;
+            border-bottom: 6px solid var(--flame-orange);
+            position: relative;
+            box-shadow: 0 10px 30px rgba(255, 51, 51, 0.3);
+        }
+
+        .title {
+            font-family: 'Bangers', cursive;
+            font-size: 4rem;
+            color: var(--electric-yellow);
+            text-shadow:
+                3px 3px 0 var(--fire-red),
+                6px 6px 0 var(--dark-orange),
+                0 0 30px var(--flame-orange);
+            letter-spacing: 4px;
+            margin-bottom: 15px;
+            transform: skewY(-2deg);
+        }
+
+        .subtitle {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            color: var(--flame-orange);
+            text-shadow:
+                2px 2px 0 var(--deep-red),
+                0 0 20px var(--fire-red);
+            letter-spacing: 2px;
+        }
+
+        .insert-coin {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            color: var(--electric-yellow);
+            background: var(--fire-red);
+            padding: 10px 20px;
+            border: 3px solid var(--gold);
+            box-shadow: 0 0 20px var(--fire-red);
+            animation: blink 1.5s ease-in-out infinite;
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.3;
+            }
+        }
+
+        /* Section Headers */
+        .section {
+            padding: 80px 0;
+            border-bottom: 4px solid var(--dark-orange);
+            position: relative;
+        }
+
+        .section:nth-child(even) {
+            background: var(--section-bg);
+        }
+
+        .section:nth-child(odd) {
+            background: var(--dark-bg);
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 60px;
+            position: relative;
+        }
+
+        .section-number {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            color: var(--flame-orange);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .section-title {
+            font-family: 'Bangers', cursive;
+            font-size: 3.5rem;
+            color: var(--electric-yellow);
+            text-shadow:
+                3px 3px 0 var(--fire-red),
+                5px 5px 0 var(--dark-orange);
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+        }
+
+        .section-subtitle {
+            font-family: 'Roboto', sans-serif;
+            font-size: 1.4rem;
+            color: var(--text-secondary);
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.8;
+        }
+
+        /* Divider */
+        .section-divider {
+            width: 200px;
+            height: 6px;
+            background: linear-gradient(90deg, var(--fire-red), var(--flame-orange), var(--electric-yellow));
+            margin: 30px auto;
+            box-shadow: 0 0 20px var(--flame-orange);
+        }
+
+        /* Character Grid */
+        .character-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 40px;
+            margin-top: 40px;
+        }
+
+        .character-card {
+            background: linear-gradient(135deg, var(--panel-bg) 0%, #0a0a0a 100%);
+            border: 4px solid var(--flame-orange);
+            border-radius: 8px;
+            padding: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .character-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 153, 51, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .character-card:hover::before {
+            left: 100%;
+        }
+
+        .character-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--electric-yellow);
+            box-shadow:
+                0 10px 40px rgba(255, 153, 51, 0.4),
+                0 0 60px rgba(255, 255, 51, 0.2);
+        }
+
+        .character-icon {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 25px;
+            background: linear-gradient(135deg, var(--fire-red), var(--flame-orange));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.5rem;
+            box-shadow:
+                0 0 30px rgba(255, 153, 51, 0.6),
+                inset 0 0 20px rgba(255, 255, 255, 0.2);
+            border: 4px solid var(--gold);
+        }
+
+        .character-name {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            color: var(--electric-yellow);
+            text-align: center;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 0 var(--fire-red);
+            letter-spacing: 1px;
+        }
+
+        .character-desc {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            text-align: center;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        /* Health Bar */
+        .health-bar {
+            background: #000;
+            border: 3px solid var(--neon-green);
+            height: 24px;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 15px;
+            border-radius: 4px;
+        }
+
+        .health-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--neon-green) 0%, var(--electric-yellow) 50%, var(--fire-red) 100%);
+            transition: width 0.5s ease;
+            box-shadow: 0 0 15px var(--neon-green);
+            position: relative;
+        }
+
+        .health-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 50%;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.3), transparent);
+        }
+
+        .level-badge {
+            display: inline-block;
+            background: var(--fire-red);
+            color: var(--electric-yellow);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 700;
+            padding: 8px 16px;
+            border-radius: 6px;
+            box-shadow: 0 4px 0 var(--deep-red), 0 0 20px rgba(255, 51, 51, 0.5);
+            border: 2px solid var(--gold);
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .arcade-button {
+            flex: 1;
+            padding: 16px 24px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            text-transform: uppercase;
+            position: relative;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+            letter-spacing: 1px;
+        }
+
+        .btn-red {
+            background: linear-gradient(180deg, var(--fire-red) 0%, var(--deep-red) 100%);
+            color: #fff;
+            box-shadow: 0 6px 0 #990000, 0 0 20px rgba(255, 51, 51, 0.5);
+            border: 2px solid var(--flame-orange);
+        }
+
+        .btn-yellow {
+            background: linear-gradient(180deg, var(--electric-yellow) 0%, var(--gold) 100%);
+            color: #000;
+            box-shadow: 0 6px 0 #cc9900, 0 0 20px rgba(255, 255, 51, 0.5);
+            border: 2px solid var(--flame-orange);
+        }
+
+        .btn-green {
+            background: linear-gradient(180deg, var(--neon-green) 0%, #00cc00 100%);
+            color: #000;
+            box-shadow: 0 6px 0 #009900, 0 0 20px rgba(51, 255, 51, 0.5);
+            border: 2px solid var(--electric-yellow);
+        }
+
+        .arcade-button:hover {
+            transform: translateY(3px);
+            box-shadow: 0 3px 0 #000, 0 0 30px currentColor;
+        }
+
+        .arcade-button:active {
+            transform: translateY(6px);
+            box-shadow: none;
+        }
+
+        /* Boss Section */
+        .boss-section {
+            background: linear-gradient(180deg, #1a0000 0%, var(--dark-bg) 100%);
+            padding: 100px 0;
+            border-top: 6px solid var(--fire-red);
+            border-bottom: 6px solid var(--fire-red);
+            position: relative;
+        }
+
+        .boss-section::before {
+            content: '⚠️ WARNING ⚠️';
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            color: var(--electric-yellow);
+            background: var(--fire-red);
+            padding: 10px 30px;
+            border: 3px solid var(--gold);
+            animation: blink 1s ease-in-out infinite;
+        }
+
+        .boss-title {
+            font-family: 'Bangers', cursive;
+            font-size: 4rem;
+            text-align: center;
+            color: var(--fire-red);
+            text-shadow:
+                3px 3px 0 var(--dark-bg),
+                0 0 40px var(--fire-red);
+            margin-bottom: 60px;
+            animation: shake 0.3s infinite;
+            letter-spacing: 3px;
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-3px) rotate(-1deg);
+            }
+
+            75% {
+                transform: translateX(3px) rotate(1deg);
+            }
+        }
+
+        .boss-card {
+            max-width: 900px;
+            margin: 0 auto;
+            background: linear-gradient(135deg, #1a0000 0%, var(--dark-bg) 100%);
+            border: 6px solid var(--fire-red);
+            border-radius: 12px;
+            padding: 50px;
+            position: relative;
+            box-shadow:
+                0 0 60px rgba(255, 51, 51, 0.5),
+                inset 0 0 40px rgba(255, 51, 51, 0.1);
+        }
+
+        .boss-icon {
+            font-size: 8rem;
+            text-align: center;
+            margin-bottom: 30px;
+            filter: drop-shadow(0 0 30px var(--fire-red));
+        }
+
+        .boss-name {
+            font-family: 'Bangers', cursive;
+            font-size: 2.5rem;
+            text-align: center;
+            color: var(--electric-yellow);
+            text-shadow:
+                2px 2px 0 var(--fire-red),
+                4px 4px 0 var(--dark-orange);
+            margin-bottom: 30px;
+            letter-spacing: 2px;
+        }
+
+        .boss-health {
+            background: #000;
+            border: 4px solid var(--fire-red);
+            height: 40px;
+            margin-bottom: 40px;
+            position: relative;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .boss-health-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--fire-red) 0%, var(--flame-orange) 100%);
+            width: 75%;
+            animation: pulse-health 1.5s ease-in-out infinite;
+            box-shadow: 0 0 20px var(--fire-red);
+        }
+
+        @keyframes pulse-health {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.6;
+            }
+        }
+
+        .boss-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 25px;
+            margin: 40px 0;
+        }
+
+        .stat-item {
+            background: rgba(0, 0, 0, 0.6);
+            border: 3px solid var(--flame-orange);
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .stat-label {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            color: var(--electric-yellow);
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-bar {
+            background: #000;
+            border: 2px solid var(--neon-green);
+            height: 18px;
+            position: relative;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .stat-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--neon-green), var(--electric-yellow));
+            box-shadow: 0 0 15px var(--neon-green);
+        }
+
+        /* Content Sections */
+        .content-block {
+            background: var(--panel-bg);
+            border-left: 6px solid var(--flame-orange);
+            padding: 30px;
+            margin: 30px 0;
+            border-radius: 8px;
+        }
+
+        .content-block h3 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            color: var(--electric-yellow);
+            margin-bottom: 20px;
+        }
+
+        .content-block p {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: var(--text-secondary);
+            margin-bottom: 15px;
+        }
+
+        .content-block ul {
+            margin-left: 30px;
+            margin-bottom: 20px;
+        }
+
+        .content-block li {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+        }
+
+        /* HUD */
+        .hud {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            z-index: 1000;
+        }
+
+        .hud-item {
+            background: rgba(0, 0, 0, 0.9);
+            border: 3px solid var(--flame-orange);
+            padding: 12px 20px;
+            margin-bottom: 12px;
+            box-shadow: 0 0 20px rgba(255, 153, 51, 0.5);
+            border-radius: 6px;
+        }
+
+        .score {
+            color: var(--electric-yellow);
+            font-weight: 700;
+        }
+
+        .combo {
+            color: var(--fire-red);
+            font-weight: 700;
+        }
+
+        /* Press Start */
+        .press-start {
+            position: fixed;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'Bangers', cursive;
+            font-size: 1.8rem;
+            color: var(--electric-yellow);
+            text-shadow:
+                2px 2px 0 var(--fire-red),
+                0 0 30px var(--flame-orange);
+            animation: blink 1s step-start infinite;
+            z-index: 1000;
+            letter-spacing: 2px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .title {
+                font-size: 2.5rem;
+            }
+
+            .section-title {
+                font-size: 2.5rem;
+            }
+
+            .character-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .boss-title {
+                font-size: 2.5rem;
+            }
+
+            .hud {
+                font-size: 0.7rem;
+            }
+
+            .insert-coin {
+                position: static;
+                display: block;
+                margin: 20px auto 0;
+                width: fit-content;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- HUD -->
+    <div class="hud">
+        <div class="hud-item score">SCORE: 999999</div>
+        <div class="hud-item combo">COMBO: x12</div>
+    </div>
+
+    <!-- Header -->
+    <div class="arcade-header">
+        <div class="insert-coin">INSERT COIN</div>
+        <h1 class="title">OPENCLAW ARCADE</h1>
+        <p class="subtitle">AI EMPLOYEE TRAINING DOJO</p>
+    </div>
+
+    <!-- Section 1: Character Select -->
+    <section class="section">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-number">⚡ Stage 01 ⚡</span>
+                <h2 class="section-title">SELECT YOUR AI FIGHTER</h2>
+                <div class="section-divider"></div>
+                <p class="section-subtitle">
+                    Choose your AI employee and build your unstoppable team. Each fighter has unique abilities and
+                    specializations.
+                </p>
+            </div>
+
+            <div class="character-grid">
+                <!-- Character 1 -->
+                <div class="character-card">
+                    <div class="character-icon">📧</div>
+                    <h3 class="character-name">EMAIL NINJA</h3>
+                    <p class="character-desc">Master of inbox zero. Reads, sorts, and responds to emails while you
+                        sleep. Never misses an important message.</p>
+                    <div class="health-bar">
+                        <div class="health-fill" style="width: 90%"></div>
+                    </div>
+                    <div style="text-align: center; margin: 15px 0;">
+                        <span class="level-badge">LVL 5</span>
+                    </div>
+                    <div class="action-buttons">
+                        <button class="arcade-button btn-red">RECRUIT</button>
+                        <button class="arcade-button btn-yellow">LEARN MORE</button>
+                    </div>
+                </div>
+
+                <!-- Character 2 -->
+                <div class="character-card">
+                    <div class="character-icon">🔬</div>
+                    <h3 class="character-name">RESEARCH WARRIOR</h3>
+                    <p class="character-desc">Deep web diver and data hunter. Finds market intel, competitor analysis,
+                        and insights faster than any human.</p>
+                    <div class="health-bar">
+                        <div class="health-fill" style="width: 85%"></div>
+                    </div>
+                    <div style="text-align: center; margin: 15px 0;">
+                        <span class="level-badge">LVL 7</span>
+                    </div>
+                    <div class="action-buttons">
+                        <button class="arcade-button btn-red">RECRUIT</button>
+                        <button class="arcade-button btn-yellow">LEARN MORE</button>
+                    </div>
+                </div>
+
+                <!-- Character 3 -->
+                <div class="character-card">
+                    <div class="character-icon">✍️</div>
+                    <h3 class="character-name">CONTENT SAMURAI</h3>
+                    <p class="character-desc">Writes blogs, social posts, and documentation. Never gets writer's block.
+                        Always on-brand and engaging.</p>
+                    <div class="health-bar">
+                        <div class="health-fill" style="width: 95%"></div>
+                    </div>
+                    <div style="text-align: center; margin: 15px 0;">
+                        <span class="level-badge">LVL 8</span>
+                    </div>
+                    <div class="action-buttons">
+                        <button class="arcade-button btn-red">RECRUIT</button>
+                        <button class="arcade-button btn-yellow">LEARN MORE</button>
+                    </div>
+                </div>
+
+                <!-- Character 4 -->
+                <div class="character-card">
+                    <div class="character-icon">💰</div>
+                    <h3 class="character-name">SALES ASSASSIN</h3>
+                    <p class="character-desc">Closes deals 24/7. Handles objections like a pro. Follows up relentlessly
+                        without being annoying.</p>
+                    <div class="health-bar">
+                        <div class="health-fill" style="width: 80%"></div>
+                    </div>
+                    <div style="text-align: center; margin: 15px 0;">
+                        <span class="level-badge">LVL 6</span>
+                    </div>
+                    <div class="action-buttons">
+                        <button class="arcade-button btn-red">RECRUIT</button>
+                        <button class="arcade-button btn-yellow">LEARN MORE</button>
+                    </div>
+                </div>
+
+                <!-- Character 5 -->
+                <div class="character-card">
+                    <div class="character-icon">💻</div>
+                    <h3 class="character-name">CODE RONIN</h3>
+                    <p class="character-desc">Debugs, refactors, and ships code. Writes cleaner code than most humans.
+                        Never complains about legacy systems.</p>
+                    <div class="health-bar">
+                        <div class="health-fill" style="width: 92%"></div>
+                    </div>
+                    <div style="text-align: center; margin: 15px 0;">
+                        <span class="level-badge">LVL 9</span>
+                    </div>
+                    <div class="action-buttons">
+                        <button class="arcade-button btn-red">RECRUIT</button>
+                        <button class="arcade-button btn-yellow">LEARN MORE</button>
+                    </div>
+                </div>
+
+                <!-- Character 6 -->
+                <div class="character-card">
+                    <div class="character-icon">📊</div>
+                    <h3 class="character-name">DATA MONK</h3>
+                    <p class="character-desc">Analyzes spreadsheets and databases. Finds patterns and insights you'd
+                        miss. Turns data into decisions.</p>
+                    <div class="health-bar">
+                        <div class="health-fill" style="width: 88%"></div>
+                    </div>
+                    <div style="text-align: center; margin: 15px 0;">
+                        <span class="level-badge">LVL 7</span>
+                    </div>
+                    <div class="action-buttons">
+                        <button class="arcade-button btn-red">RECRUIT</button>
+                        <button class="arcade-button btn-yellow">LEARN MORE</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 2: Getting Started -->
+    <section class="section">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-number">⚡ Stage 02 ⚡</span>
+                <h2 class="section-title">HARDWARE SETUP</h2>
+                <div class="section-divider"></div>
+                <p class="section-subtitle">
+                    Choose your battle station. Local machine for maximum power and privacy, or cloud server for
+                    always-on reliability.
+                </p>
+            </div>
+
+            <div class="content-block">
+                <h3>🖥️ Option 1: Mac Mini (Recommended)</h3>
+                <p>
+                    The Mac Mini M4 Pro is the community favorite. It's powerful enough to run local AI models,
+                    completely silent,
+                    draws minimal power, and gives you total privacy. One-time cost, zero monthly fees.
+                </p>
+                <ul>
+                    <li><strong>Best for:</strong> Running local AI models (Ollama), maximum privacy, long-term cost
+                        savings</li>
+                    <li><strong>Cost:</strong> $800-1,400 upfront, then just electricity (~$3-5/month)</li>
+                    <li><strong>Performance:</strong> Excellent - can run multiple AI agents simultaneously</li>
+                    <li><strong>Setup difficulty:</strong> Medium - requires Tailscale for remote access</li>
+                </ul>
+            </div>
+
+            <div class="content-block">
+                <h3>☁️ Option 2: Cloud VPS</h3>
+                <p>
+                    Rent a virtual server in the cloud. Always online, accessible from anywhere, no hardware to
+                    maintain.
+                    Perfect if you want to get started immediately without buying hardware.
+                </p>
+                <ul>
+                    <li><strong>Best for:</strong> Instant setup, guaranteed uptime, no hardware maintenance</li>
+                    <li><strong>Cost:</strong> $5-50/month depending on specs</li>
+                    <li><strong>Performance:</strong> Good - limited by monthly budget</li>
+                    <li><strong>Setup difficulty:</strong> Easy - instant access via SSH</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Boss Battle Section -->
+    <section class="boss-section">
+        <div class="container">
+            <h2 class="boss-title">⚠️ BOSS BATTLE ⚠️</h2>
+
+            <div class="boss-card">
+                <div class="boss-icon">💀</div>
+                <h3 class="boss-name">COST OPTIMIZATION DEMON</h3>
+
+                <div class="boss-health">
+                    <div class="boss-health-fill"></div>
+                </div>
+
+                <div class="boss-stats">
+                    <div class="stat-item">
+                        <div class="stat-label">⚔️ Attack: Token Drain</div>
+                        <div class="stat-bar">
+                            <div class="stat-fill" style="width: 85%"></div>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">🛡️ Defense: Rate Limits</div>
+                        <div class="stat-bar">
+                            <div class="stat-fill" style="width: 70%"></div>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">💥 Special: API Costs</div>
+                        <div class="stat-bar">
+                            <div class="stat-fill" style="width: 95%"></div>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">❤️ Weakness: Ollama</div>
+                        <div class="stat-bar">
+                            <div class="stat-fill" style="width: 40%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="content-block" style="margin-top: 30px;">
+                    <h3>How to Defeat This Boss</h3>
+                    <p>
+                        The Cost Optimization Demon feeds on expensive API calls and long conversation histories.
+                        Every heartbeat on Claude Opus makes it stronger. But it has a fatal weakness: local AI models.
+                    </p>
+                    <ul>
+                        <li><strong>Strategy 1:</strong> Use Ollama for heartbeats and routine tasks (free forever)</li>
+                        <li><strong>Strategy 2:</strong> Set up session resets to prevent infinite context growth</li>
+                        <li><strong>Strategy 3:</strong> Use cron jobs instead of constant monitoring</li>
+                        <li><strong>Strategy 4:</strong> Configure model fallbacks (cheap → expensive only when needed)
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="arcade-button btn-red">LEARN TACTICS</button>
+                    <button class="arcade-button btn-yellow">VIEW GUIDE</button>
+                    <button class="arcade-button btn-green">SKIP BOSS</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="press-start">PRESS START TO CONTINUE</div>
+
+    <script>
+        // Button interactions
+        document.querySelectorAll('.arcade-button').forEach(button => {
+            button.addEventListener('click', function () {
+                this.style.transform = 'translateY(6px)';
+                setTimeout(() => {
+                    this.style.transform = '';
+                }, 150);
+            });
+        });
+
+        // Animate score
+        let score = 0;
+        setInterval(() => {
+            score += Math.floor(Math.random() * 100);
+            document.querySelector('.score').textContent = `SCORE: ${score.toString().padStart(6, '0')}`;
+        }, 2000);
+    </script>
+</body>
+
+</html>
